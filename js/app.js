@@ -22,15 +22,19 @@ function art(m){
  const n=m.v/100,id='w'+m.v;
  return `<div class="bill" style="--c:${m.c};--d:${m.d}" role="img" aria-label="${peso(m.v)} play bill"><svg viewBox="0 0 160 68" preserveAspectRatio="none"><defs><pattern id="${id}" width="8" height="8" patternUnits="userSpaceOnUse"><path d="M0 4 4 0 8 4 4 8Z" fill="none" stroke="${m.d}" stroke-width=".8"/><circle cx="4" cy="4" r="1" fill="#fff"/></pattern></defs><rect y="14" width="30" height="38" fill="url(#${id})" opacity=".55"/><g transform="translate(74 38)" fill="#fff" opacity=".4">${[0,45,90,135,180,225,270,315].map(a=>`<ellipse cy="-14" rx="6" ry="13" transform="rotate(${a})"/>`).join('')}<circle r="6"/></g></svg><span class="r">REPUBLIKA NG PILIPINAS</span><span class="n">${n}</span><span class="f">${m.f}</span><span class="w">${m.w}</span><span class="s">₱${n}</span><span class="p">PLAY MONEY</span></div>`;
 }
-const S={type:'both',mode:'shuffle',count:1,speed:1,who:'',sound:true,log:[]};
-try{const d=JSON.parse(localStorage.getItem('pamasko')||'null');if(d){S.log=d.log||[];S.sound=d.sound!==false}}catch(e){}
-const save=()=>{try{localStorage.setItem('pamasko',JSON.stringify({log:S.log,sound:S.sound}))}catch(e){}};
+const S={type:'both',mode:'shuffle',count:1,speed:1,who:'',sound:true,log:[],cats:[]};
+try{const d=JSON.parse(localStorage.getItem('pamasko')||'null');if(d){S.log=d.log||[];S.sound=d.sound!==false;S.cats=(Array.isArray(d.cats)?d.cats:[]).filter(c=>c&&c.id&&c.name&&Array.isArray(c.set))}}catch(e){}
+const save=()=>{try{localStorage.setItem('pamasko',JSON.stringify({log:S.log,sound:S.sound,cats:S.cats}))}catch(e){}};
 const pool=()=>ALL.filter(m=>m.on&&(S.type==='both'||(S.type==='coins')===(m.k==='c')));
 const rnd=n=>{const a=new Uint32Array(1),lim=4294967296-4294967296%n;do crypto.getRandomValues(a);while(a[0]>=lim);return a[0]%n};
 const pick=()=>{const p=pool();return p[rnd(p.length)]};
 const shuf=a=>{for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
 
+const kind={coins:'Coins',bills:'Bills',both:'Coins + bills'};
 function render(){
+ document.querySelectorAll('#who [data-custom]').forEach(b=>b.remove());
+ $('#who').insertAdjacentHTML('beforeend',S.cats.map(c=>`<button data-custom data-w="${esc(c.id)}">${esc(c.name)}<small>${kind[c.type]||''}</small></button>`).join(''));
+ $('#delcat').hidden=!S.cats.some(c=>c.id===S.who);
  for(const[g,k]of[['#type','t'],['#mode','m'],['#speed','s'],['#who','w']])
   document.querySelectorAll(g+' button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset[k])===String(S[{t:'type',m:'mode',s:'speed',w:'who'}[k]])));
  $('#speed').hidden=S.mode!=='dash';
@@ -48,9 +52,25 @@ const on=(sel,fn)=>$(sel).addEventListener('click',e=>{const b=e.target.closest(
 on('#type',b=>{S.type=b.dataset.t;S.who=''});
 on('#mode',b=>S.mode=b.dataset.m);
 on('#speed',b=>S.speed=+b.dataset.s);
-on('#who',b=>{S.who=b.dataset.w;S.type=S.who==='carol'?'coins':'bills';
+on('#who',b=>{disarm();$('#catmsg').textContent='';
+ const c=S.cats.find(x=>x.id===b.dataset.w);
+ $('#catname').value=c?c.name:'';
+ if(c){S.who=c.id;S.type=c.type;S.count=c.count;ALL.forEach(m=>{if(c.type==='both'||(c.type==='coins')===(m.k==='c'))m.on=c.set.includes(m.id)});return}
+ S.who=b.dataset.w;S.type=S.who==='carol'?'coins':'bills';
  const set={carol:['c100','c500','c1000','c2000'],inaanak:['b5000','b10000','b50000'],family:['b10000','b20000','b50000','b100000']}[S.who];
  ALL.forEach(m=>{if((m.k==='c')===(S.who==='carol'))m.on=set.includes(m.id)});S.count=S.who==='carol'?3:1});
+$('#catform').addEventListener('submit',e=>{e.preventDefault();
+ const name=$('#catname').value.trim(),say=t=>$('#catmsg').textContent=t,set=pool().map(m=>m.id);
+ if(!name)return say('Type a category name first.');
+ if(['carolers','inaanak','kamag-anak'].includes(name.toLowerCase()))return say('That name is already used. Try another one.');
+ if(!set.length)return say('Turn on at least one amount first.');
+ let c=S.cats.find(x=>x.name.toLowerCase()===name.toLowerCase());const old=!!c;
+ if(!c){c={id:'u'+Date.now()};S.cats.push(c)}
+ Object.assign(c,{name,type:S.type,count:S.count,set});S.who=c.id;save();render();say((old?'Updated: ':'Saved: ')+name)});
+let delArmed=0;
+function disarm(){clearTimeout(delArmed);delArmed=0;$('#delcat').textContent='Delete this category'}
+$('#delcat').onclick=()=>{if(!delArmed){$('#delcat').textContent='Tap again to delete';delArmed=setTimeout(disarm,3000);return}
+ disarm();S.cats=S.cats.filter(c=>c.id!==S.who);S.who='';$('#catname').value='';$('#catmsg').textContent='Category deleted.';save();render()};
 on('#chips',b=>{const m=ALL.find(x=>x.id===b.dataset.id);m.on=!m.on;S.who=''});
 $('#minus').onclick=()=>{S.count=Math.max(1,S.count-1);render()};
 $('#plus').onclick=()=>{S.count=Math.min(5,S.count+1);render()};
@@ -77,7 +97,7 @@ function stop(){timers.forEach(clearTimeout);timers=[];cancelAnimationFrame(raf)
 function close(){stop();bits=[];$('#stage').hidden=true;$('main').inert=false;$('#play').focus()}
 $('#close').onclick=close;
 addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#stage').hidden)close()});
-function start(){if(!pool().length)return;stop();$('#stage').hidden=false;$('main').inert=true;scene.innerHTML='';GAMES[S.mode]()}
+function start(){if(!pool().length)return;stop();$('#stage').hidden=false;$('main').inert=true;scene.innerHTML='';$('#stage').classList.toggle('dashing',S.mode==='dash');GAMES[S.mode]()}
 $('#play').onclick=start;
 const draw=()=>Array.from({length:S.count},pick);
 
@@ -142,4 +162,47 @@ const GAMES={
    raf=requestAnimationFrame(tick)})(last);
  }
 };
+// decorations
+const HUES=['#ff5a5f','#ffc83d','#5ad17a','#5ab8ff','#ff8ad8'];
+const starPts=(cx,cy,R,r)=>Array.from({length:10},(_,i)=>{const a=-Math.PI/2+i*Math.PI/5,d=i%2?r:R;return (cx+d*Math.cos(a)).toFixed(1)+','+(cy+d*Math.sin(a)).toFixed(1)}).join(' ');
+function parol(c1,c2,w,drop){
+ const tail=x=>`<g stroke-width="1.6" fill="none"><path d="M${x} ${drop+44}q-5 9 0 18" stroke="${c1}"/><path d="M${x} ${drop+44}v21" stroke="#fff6e4"/><path d="M${x} ${drop+44}q5 9 0 18" stroke="${c2}"/></g>`;
+ return `<svg width="${w}" viewBox="0 0 60 ${drop+68}" style="animation-delay:-${drop/9}s"><path d="M30 0V${drop+4}" stroke="#b6cbe0"/>${tail(13)}${tail(47)}<circle cx="30" cy="${drop+28}" r="24" fill="none" stroke="${c2}" stroke-width="2.5"/><polygon points="${starPts(30,drop+28,26,11)}" fill="${c1}" stroke="#fff6e4" stroke-width="1.5"/><polygon points="${starPts(30,drop+28,13,6)}" fill="${c2}"/><circle cx="30" cy="${drop+28}" r="4" fill="#fff6e4"/></svg>`;
+}
+document.querySelectorAll('.lights').forEach(el=>el.innerHTML=Array.from({length:18},(_,i)=>`<i style="--b:${HUES[i%5]};margin-top:${(Math.abs(Math.sin(i*Math.PI/6))*9).toFixed(1)}px;animation-delay:-${(i%4)*.35}s"></i>`).join(''));
+document.querySelectorAll('.flags').forEach(el=>el.innerHTML=`<svg viewBox="0 0 400 36" preserveAspectRatio="none"><path d="M0 2Q200 26 400 2" fill="none" stroke="#fff6e4"/>${Array.from({length:20},(_,i)=>{const x=i*20+2,y=t=>(2+48*t*(1-t)).toFixed(1);return `<path d="M${x} ${y(x/400)}L${x+16} ${y((x+16)/400)}L${x+8} ${+y((x+8)/400)+18}Z" fill="${HUES[i%5]}"/>`}).join('')}</svg>`);
+document.querySelectorAll('.hang').forEach(el=>el.innerHTML=[['#ffc83d','#d93a3f',44,6],['#ff5a5f','#5ad17a',34,0],['#5ab8ff','#ffc83d',38,10],['#5ad17a','#ff8ad8',34,0],['#ff8ad8','#5ab8ff',44,6]].map(p=>parol(...p)).join(''));
+
+function village(){
+ const dot=(x,y,i,r=2.6)=>`<circle class="tw" cx="${x}" cy="${y}" r="${r}" fill="${HUES[i%5]}" style="animation-delay:-${(i%4)*.3}s"/>`;
+ // house with capiz windows
+ const capiz=(x,y)=>`<rect x="${x}" y="${y}" width="30" height="28" fill="#ffe3a1" stroke="#5a3b1c" stroke-width="2.5"/><path d="M${x+7.5} ${y}v28M${x+15} ${y}v28M${x+22.5} ${y}v28M${x} ${y+7}h30M${x} ${y+14}h30M${x} ${y+21}h30" stroke="#b9813c"/>`;
+ const house=`<path d="M8 82 60 44 112 82Z" fill="#8c5d2c"/><rect x="18" y="82" width="84" height="46" fill="#b9813c"/>${capiz(25,90)}${capiz(65,90)}<path d="M24 128v14M96 128v14M60 128v14" stroke="#8c5d2c" stroke-width="5"/>${Array.from({length:11},(_,i)=>dot(14+i*9.2,84,i)).join('')}`;
+ // belen
+ const belen=`<polygon class="tw" points="${starPts(200,24,15,6)}" fill="#ffc83d"/><path d="M200 40v14" stroke="#ffc83d" stroke-dasharray="2 3"/><path d="M142 86 200 54 258 86" fill="none" stroke="#c8934f" stroke-width="9" stroke-linecap="round"/><path d="M152 84v58M248 84v58" stroke="#8c5d2c" stroke-width="6"/><circle cx="175" cy="103" r="8" fill="#e8b48a"/><path d="M175 110c-13 2-17 20-18 32h34c-1-12-4-30-16-32Z" fill="#4f7fd0"/><path d="M166 104c0-15 18-15 18 0" fill="none" stroke="#fff6e4" stroke-width="4"/><circle cx="226" cy="98" r="8" fill="#d9a074"/><path d="M226 106c-11 1-14 18-15 36h30c-1-18-4-35-15-36Z" fill="#8e6bb5"/><path d="M243 90v52" stroke="#e8c27a" stroke-width="3"/><path d="M187 128h28l-5 12h-18Z" fill="#a86f33"/><path d="M189 140l-4 6M213 140l4 6" stroke="#8c5d2c" stroke-width="3"/><ellipse cx="201" cy="126" rx="12" ry="5" fill="#fff6e4"/><circle cx="192" cy="123" r="4.5" fill="#e8b48a"/><path d="M185 131l-5-5M201 133v-3M217 131l5-5M193 134l-2-4M209 134l2-4" stroke="#ffc83d" stroke-width="2"/>`;
+ const tree=`<rect x="333" y="130" width="12" height="14" fill="#8c5d2c"/><path d="M339 42 315 78h12l-22 28h13l-24 28h90l-24-28h13l-22-28h12Z" fill="#2f8a57"/><polygon class="tw" points="${starPts(339,38,11,4.5)}" fill="#ffc83d"/>${[[339,62],[328,76],[350,76],[336,92],[354,98],[320,102],[343,112],[308,126],[328,122],[360,122],[374,128]].map((p,i)=>dot(p[0],p[1],i,3.4)).join('')}<path d="M305 132h18v12h-18zM362 134h16v10h-16z" fill="#d93a3f"/><path d="M314 132v12M370 134v10" stroke="#ffc83d" stroke-width="3"/>`;
+ const sky=[[20,18],[96,28],[130,12],[280,20],[300,48],[385,14],[262,40],[48,32]].map(([x,y],i)=>`<circle class="tw" cx="${x}" cy="${y}" r="1.6" fill="#fff6e4" style="animation-delay:-${i*.2}s"/>`).join('');
+ return `<svg viewBox="0 0 400 156">${sky}<path d="M0 146Q100 134 200 143T400 142V156H0Z" fill="#1f4d3a"/>${house}${belen}${tree}</svg>`;
+}
+$('.village').innerHTML=village();
+
+// tap a parol: spin, glow, sparkles and a chime
+function sparkle(x,y){
+ for(let i=0;i<14;i++){const s=document.createElement('i'),a=i/14*Math.PI*2,d=38+Math.random()*42;s.className='spark';s.style.cssText=`left:${x-7}px;top:${y-7}px;--b:${HUES[i%5]}`;document.body.append(s);
+  s.animate([{transform:'translate(0,0) scale(.4)',opacity:1},{transform:`translate(${Math.cos(a)*d}px,${Math.sin(a)*d}px) scale(1.3) rotate(120deg)`,opacity:1,offset:.6},{transform:`translate(${Math.cos(a)*d*1.2}px,${Math.sin(a)*d*1.2+22}px) scale(0)`,opacity:0}],{duration:800,easing:'ease-out',fill:'forwards'}).onfinish=()=>s.remove()}
+}
+const busy=new WeakSet();
+document.addEventListener('click',e=>{
+ const p=e.target.closest('.hang svg,.parol');if(!p||busy.has(p))return;busy.add(p);
+ const glow=n=>`drop-shadow(0 0 ${n}px #ffe27a)`;
+ [988,1319,1568].forEach((f,i)=>beep(f,.3,i*.08));
+ if(!calm){const r=p.getBoundingClientRect(),star=p.querySelector('polygon')||p;const c=p.classList.contains('parol')?r:star.getBoundingClientRect();sparkle(c.left+c.width/2,c.top+c.height/2)}
+ const frames=calm?[{filter:glow(2)},{filter:glow(14)},{filter:glow(2)}]:[
+  {transform:'rotate(0deg) rotateY(0deg) scale(1)',filter:glow(2)},
+  {transform:'rotate(22deg) rotateY(360deg) scale(1.35)',filter:glow(16),offset:.35},
+  {transform:'rotate(-16deg) rotateY(720deg) scale(1.2)',filter:glow(12),offset:.6},
+  {transform:'rotate(8deg) rotateY(720deg) scale(1.05)',filter:glow(8),offset:.8},
+  {transform:'rotate(0deg) rotateY(720deg) scale(1)',filter:glow(2)}];
+ p.animate(frames,{duration:1100,easing:'ease-in-out'}).onfinish=()=>busy.delete(p);
+});
 render();

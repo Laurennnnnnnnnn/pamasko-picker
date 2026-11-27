@@ -9,6 +9,7 @@
 <link rel="stylesheet" href="css/styles.css">
 </head>
 <body>
+<div class="fiesta" aria-hidden="true"><div class="lights"></div><div class="flags"></div><div class="hang"></div></div>
 <main>
 <header>
 <svg class="parol" viewBox="0 0 100 120" aria-hidden="true"><path d="M50 4 62 36 96 37 69 58 79 91 50 72 21 91 31 58 4 37 38 36Z" fill="#ffc83d"/><circle cx="50" cy="52" r="15" fill="#d93a3f" stroke="#fff6e4" stroke-width="3"/><path d="M26 85 20 116M30 87V114M74 85 80 116M70 87V114" stroke="#ffc83d" stroke-width="3" fill="none"/></svg>
@@ -19,12 +20,20 @@
 <button data-w="carol">Carolers<small>Coins</small></button>
 <button data-w="inaanak">Inaanak<small>Bills</small></button>
 <button data-w="family">Kamag-anak<small>Bills</small></button>
-</div></section>
+</div>
+<button id="delcat" class="wide" hidden>Delete this category</button>
+</section>
 <section><h2>Money type</h2>
 <div class="row" id="type"><button data-t="coins">Coins only</button><button data-t="bills">Bills only</button><button data-t="both">Both</button></div>
 <div class="chips" id="chips"></div>
 <p class="fine" style="margin-top:6px">Tap an amount to remove it or add it back, so the pick stays within your budget.</p>
 <div class="step"><span>Pieces per gift</span><button id="minus" aria-label="Fewer pieces">−</button><b id="count">1</b><button id="plus" aria-label="More pieces">+</button><span class="fine" id="range"></span></div>
+<form id="catform" autocomplete="off">
+<label for="catname"><b>Save as your own category</b></label>
+<p class="fine">Choose the money type, amounts and pieces above, type a name, then save. Use the same name to update it.</p>
+<div class="save"><input id="catname" maxlength="20" placeholder="e.g. Officemates"><button type="submit">Save category</button></div>
+<p class="fine" id="catmsg" role="status"></p>
+</form>
 </section>
 <section><h2>How to reveal</h2>
 <div class="row modes" id="mode">
@@ -39,9 +48,11 @@
 <p id="warn" role="alert" hidden>Turn on at least one amount to play.</p>
 <section><h2>Gift list</h2><ul id="log"></ul><div class="total"><span>Total given</span><span id="sum">₱0</span></div>
 <div class="acts" style="justify-content:flex-start"><button id="clear">Clear list</button><button id="mute" aria-pressed="true">Sound on</button></div></section>
+<div class="village" aria-hidden="true"></div>
+<p class="greet">Maligayang Pasko at Manigong Bagong Taon!</p>
 <p class="fine">The money art is original play money that borrows the colors and themes of current peso bills and coins. It is not legal tender.</p>
 </main>
-<div id="stage" hidden><button class="top" id="close">Close</button><div id="scene"></div></div>
+<div id="stage" hidden><div class="fiesta stagedecor" aria-hidden="true"><div class="lights"></div><div class="flags"></div><div class="hang"></div></div><button class="top" id="close">Close</button><div id="scene"></div></div>
 <canvas id="fx" aria-hidden="true"></canvas>
 <script src="js/app.js"></script>
 </body>

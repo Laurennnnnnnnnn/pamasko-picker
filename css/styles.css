@@ -15,6 +15,10 @@ header{display:flex;gap:14px;align-items:center}header p{margin:0;color:var(--mu
 button{font:700 .95rem var(--body);color:var(--text);background:var(--panel);border:2px solid var(--line);border-radius:12px;padding:10px 12px;cursor:pointer;touch-action:manipulation}
 button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 button[aria-pressed=true]{background:var(--gold);border-color:var(--gold);color:var(--ink)}
+#who button{overflow-wrap:anywhere;min-width:0;padding:10px 4px;font-size:.88rem}
+.wide{width:100%;margin-top:8px}
+#catform{margin-top:16px;padding-top:14px;border-top:1px solid var(--line)}#catform p{margin:4px 0}
+.save{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}.save input{flex:1 1 180px;width:auto;min-width:0}
 .row{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.modes{grid-template-columns:repeat(2,1fr)}
 button small{display:block;font-weight:400;font-size:.78rem;opacity:.85}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.chips button{border-radius:99px;padding:6px 13px;font-variant-numeric:tabular-nums}
@@ -26,6 +30,25 @@ button small{display:block;font-weight:400;font-size:.78rem;opacity:.85}
 #log{list-style:none;margin:0;padding:0}#log li{display:flex;justify-content:space-between;gap:10px;border-bottom:1px solid var(--line);padding:7px 0;font-variant-numeric:tabular-nums}
 .total{display:flex;justify-content:space-between;font:800 1.3rem var(--disp);margin:8px 0}
 .fine{font-size:.8rem;color:var(--muted);margin:0}
+/* pinoy christmas decorations */
+.fiesta{max-width:640px;margin:auto;pointer-events:none;overflow:hidden}
+.lights{display:flex;justify-content:space-between;align-items:flex-start;height:22px;padding:0 4px;border-top:2px solid #4c7a5a}
+.lights i{width:8px;height:12px;border-radius:50%;background:var(--b);box-shadow:0 0 9px 2px var(--b);animation:twinkle 1.4s ease-in-out infinite alternate}
+@keyframes twinkle{to{opacity:.3;box-shadow:none}}
+.flags svg{display:block;width:100%;height:36px}
+.hang{display:flex;justify-content:space-around;align-items:flex-start;height:64px;margin-top:-6px}
+.hang svg{transform-origin:50% 0;animation:sway 3s ease-in-out infinite alternate}
+@keyframes sway{from{transform:rotate(-5deg)}to{transform:rotate(5deg)}}
+.stagedecor{position:absolute;left:0;right:0;top:env(safe-area-inset-top,0px);opacity:.6}
+.stagedecor .hang{justify-content:space-between;padding:0 6px}
+.stagedecor .hang svg:not(:first-child):not(:last-child){display:none}
+.hang svg,.parol{pointer-events:auto;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;overflow:visible}
+.stagedecor{z-index:3}
+#stage.dashing .stagedecor .hang svg{pointer-events:none}
+.spark{position:fixed;z-index:31;width:14px;height:14px;pointer-events:none;background:var(--b);clip-path:polygon(50% 0,63% 37%,100% 50%,63% 63%,50% 100%,37% 63%,0 50%,37% 37%)}
+.village svg{display:block;width:100%;height:auto}
+.greet{font:800 1.15rem var(--disp);color:var(--gold);text-align:center;margin:-14px 0 0}
+.tw{animation:twinkle 1.2s ease-in-out infinite alternate}
 /* money */
 .bill{--c:#2f7fc1;--d:#123f6b;width:230px;aspect-ratio:160/68;border-radius:8px;position:relative;overflow:hidden;color:var(--d);background:linear-gradient(105deg,#fff9 0 8%,transparent 45%),var(--c);box-shadow:0 6px 16px #0007;container-type:inline-size;font-family:var(--disp);flex:none;user-select:none}
 .bill svg{position:absolute;inset:0;width:100%;height:100%}
@@ -60,4 +83,4 @@ button small{display:block;font-weight:400;font-size:.78rem;opacity:.85}
 .acts{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
 input{font:1rem var(--body);padding:10px;border-radius:10px;border:2px solid var(--line);background:#0b1d2e;color:var(--text);width:min(280px,100%)}
 canvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:30}
-@media (prefers-reduced-motion:reduce){.parol,.gift,.win>*,#egg.hit{animation:none}}
+@media (prefers-reduced-motion:reduce){.lights i,.hang svg,.tw,.parol,.gift,.win>*,#egg.hit{animation:none}}

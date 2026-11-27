@@ -17,5 +17,5 @@ Internet is only needed for the Google Fonts; without it, system fonts are used.
 - Money drawings: `art()`
 - Reveal modes: `GAMES`
 
-The gift list is saved in the browser's localStorage.
+The gift list and your custom categories are saved in the browser's localStorage.
 The money art is original play money. It is not legal tender.
